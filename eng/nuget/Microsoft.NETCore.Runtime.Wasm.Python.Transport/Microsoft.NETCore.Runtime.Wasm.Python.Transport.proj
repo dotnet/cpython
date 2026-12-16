@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.Build.NoTargets">
+
+  <PropertyGroup>
+    <TargetFramework>$(BundledNETCoreAppTargetFramework)</TargetFramework>
+    <IsPackable>true</IsPackable>
+    <BeforePack>$(BeforePack);AddPackageContent</BeforePack>
+    <PackageRID Condition="'$(BuildOS)' == 'Windows_NT'">win-$(TargetArchitecture)</PackageRID>
+    <PackageRID Condition="'$(BuildOS)' == 'OSX'">osx-$(TargetArchitecture)</PackageRID>
+    <PackageRID Condition="'$(BuildOS)' == 'Linux'">linux-$(TargetArchitecture)</PackageRID>
+    <PackageId>runtime.$(PackageRID).$(MSBuildProjectName)</PackageId>
+    <PackageDescription>Python runtime, as used by EMSDK to compile WASM applications</PackageDescription>
+    <PackageLicenseFile>LICENSE</PackageLicenseFile>
+    <!-- Don't exclude files and folders starting with a '.', i.e. tools/<rid>/.emsdk_version. -->
+    <NoDefaultExcludes>true</NoDefaultExcludes>
+    <!-- The venv Activate.ps1 script isn't a NuGet install script. -->
+    <NoWarn>$(NoWarn);NU5111</NoWarn>
+    <!-- Produce a symbols package with the native symbol files, which are excluded from the main package. -->
+    <IncludeSymbols>true</IncludeSymbols>
+    <!-- Needed so NuGet includes the debug symbol files. -->
+    <IncludeBuildOutput>true</IncludeBuildOutput>
+    <AllowedOutputExtensionsInSymbolsPackageBuildOutputFolder>$(AllowedOutputExtensionsInSymbolsPackageBuildOutputFolder);.dwarf</AllowedOutputExtensionsInSymbolsPackageBuildOutputFolder>
+    <TargetsForTfmSpecificDebugSymbolsInPackage>$(TargetsForTfmSpecificDebugSymbolsInPackage);AddPackageSymbols</TargetsForTfmSpecificDebugSymbolsInPackage>
+    <PythonSymbolFiles>$(PythonInstallDir)**\*.pdb;$(PythonInstallDir)**\*.dwarf</PythonSymbolFiles>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <IsShippingPackage>false</IsShippingPackage>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="$(RepoRoot)LICENSE" Pack="true" PackagePath="/" />
+  </ItemGroup>
+
+  <Target Name="AddPackageContent">
+    <ItemGroup>
+      <!-- Pack appends the %(RecursiveDir) of wildcard items to their PackagePath. -->
+      <Content Include="$(PythonInstallDir)**"
+               Exclude="$(PythonSymbolFiles)"
+               PackagePath="tools/$(PackageRID)/" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="AddPackageSymbols">
+    <ItemGroup>
+      <_PythonSymbolFile Include="$(PythonSymbolFiles)" />
+      <!-- Pack prefixes the TargetPath with lib/<tfm>/, unless it is rooted. -->
+      <TfmSpecificDebugSymbolsFile Include="@(_PythonSymbolFile)"
+                                   TargetPath="/tools/$(PackageRID)/%(_PythonSymbolFile.RecursiveDir)%(_PythonSymbolFile.Filename)%(_PythonSymbolFile.Extension)"
+                                   TargetFramework="$(TargetFramework)" />
+    </ItemGroup>
+  </Target>
+
+</Project>

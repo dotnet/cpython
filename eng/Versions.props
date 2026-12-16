@@ -6,9 +6,6 @@
     <PreReleaseVersionIteration>1</PreReleaseVersionIteration>
   </PropertyGroup>
   <PropertyGroup>
-    <MicrosoftDotNetBuildTasksPackagingVersion>12.0.0-beta.26612.1</MicrosoftDotNetBuildTasksPackagingVersion>
-  </PropertyGroup>
-  <PropertyGroup>
     <PythonHexVersion>0x030D03F0</PythonHexVersion>
     <PythonMajorVersion>3.13</PythonMajorVersion>
   </PropertyGroup>
