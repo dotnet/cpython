@@ -32,10 +32,6 @@
     <BuildOS Condition="'$(__BuildOS)' == '' And '$([MSBuild]::IsOSPlatform(Linux))' == 'true'">Linux</BuildOS>
     <BuildOS Condition="'$(__BuildOS)' == '' And '$([MSBuild]::IsOSPlatform(OSX))' == 'true'">OSX</BuildOS>
 
-    <!-- TODO: converge on one property for BuildOS and __BuildOS (and similar), and remove these extra lines. -->
-    <__BuildOS>$(BuildOS)</__BuildOS>
-    <__BuildArch>$(BuildArch)</__BuildArch>
-
     <Configuration Condition="'$(Configuration)' == ''">$(BuildType)</Configuration>
     <Platform Condition="'$(Platform)' == ''">$(BuildArch)</Platform>
 
@@ -50,7 +46,7 @@
     <RootRepoDir>$(ProjectDir)</RootRepoDir>
     <ProjectDir Condition="'$(__ProjectDir)'==''">$(MSBuildThisFileDirectory)</ProjectDir>
 
-    <BaseIntermediateOutputPath>$(RootRepoDir)artifacts\obj\$(PlatformConfigPathPart)\</BaseIntermediateOutputPath>
+    <ObjDir>$(RootRepoDir)artifacts\obj\$(PlatformConfigPathPart)\</ObjDir>
 
     <SourceDir>$(__SourceDir)\</SourceDir>
     <SourceDir Condition="'$(__SourceDir)'==''">$(ProjectDir)src\</SourceDir>
@@ -65,14 +61,14 @@
   </PropertyGroup>
 
   <PropertyGroup>
-    <PythonBuildDir>$(BaseIntermediateOutputPath)cpython\</PythonBuildDir>
+    <PythonBuildDir>$(ObjDir)cpython\</PythonBuildDir>
     <PythonInstallDir>$(BinDir)cpython\</PythonInstallDir>
-    <ProvisionedOpenSSLDir>$(BaseIntermediateOutputPath)openssl-merged\</ProvisionedOpenSSLDir>
-    <ProvisionedLibb2Dir>$(BaseIntermediateOutputPath)libb2-merged\</ProvisionedLibb2Dir>
-    <HomebrewDir Condition="'$(HomebrewDir)' == ''">$(BaseIntermediateOutputPath)\homebrew-git\</HomebrewDir>
-    <OpenSSLX64Dir>$(BaseIntermediateOutputPath)\openssl-x64\</OpenSSLX64Dir>
-    <OpenSSLARM64Dir>$(BaseIntermediateOutputPath)\openssl-arm64\</OpenSSLARM64Dir>
-    <Libb2X64Dir>$(BaseIntermediateOutputPath)\libb2-x64\</Libb2X64Dir>
-    <Libb2ARM64Dir>$(BaseIntermediateOutputPath)\libb2-arm64\</Libb2ARM64Dir>
+    <ProvisionedOpenSSLDir>$(ObjDir)openssl-merged\</ProvisionedOpenSSLDir>
+    <ProvisionedLibb2Dir>$(ObjDir)libb2-merged\</ProvisionedLibb2Dir>
+    <HomebrewDir Condition="'$(HomebrewDir)' == ''">$(ObjDir)\homebrew-git\</HomebrewDir>
+    <OpenSSLX64Dir>$(ObjDir)\openssl-x64\</OpenSSLX64Dir>
+    <OpenSSLARM64Dir>$(ObjDir)\openssl-arm64\</OpenSSLARM64Dir>
+    <Libb2X64Dir>$(ObjDir)\libb2-x64\</Libb2X64Dir>
+    <Libb2ARM64Dir>$(ObjDir)\libb2-arm64\</Libb2ARM64Dir>
   </PropertyGroup>
 </Project>

@@ -1,5 +1,9 @@
 <Project Sdk="Microsoft.Build.Traversal">
 
+  <ItemGroup>
+    <ProjectReference Include="eng\nuget\Microsoft.NETCore.Runtime.Wasm.Python.Transport\Microsoft.NETCore.Runtime.Wasm.Python.Transport.proj" />
+  </ItemGroup>
+
   <Target Name="ProvisionUniversalDependencies" BeforeTargets="BuildPythonUnix" Condition="'$(ProvisionUniversalDependencies)' == 'true' and !Exists('$(ProvisionedOpenSSLDir)\include\openssl\ssl.h')">
     <!-- Python needs to build against a static OpenSSL, in order for https to work (e.g.
          if pip is expected to work). Unfortunately, we're expected to take OpenSSL from
@@ -9,11 +13,11 @@
          into the Homebrew package cache, exctract the tarballs ourselves to avoid the need
          for two copies of Homebrew, then combine the two together with lipo. -->
     <DownloadFile DestinationFileName="brew.tar.gz"
-      DestinationFolder="$(BaseIntermediateOutputPath)"
+      DestinationFolder="$(ObjDir)"
       Retries="10"
       SourceUrl="https://github.com/Homebrew/brew/tarball/4.4.0" />
     <MakeDir Directories="$(HomebrewDir);$(OpenSSLX64Dir);$(OpenSSLARM64Dir);$(Libb2X64Dir);$(Libb2ARM64Dir)" />
-    <Exec WorkingDirectory="$(BaseIntermediateOutputPath)"
+    <Exec WorkingDirectory="$(ObjDir)"
       Command="tar xf brew.tar.gz --strip 1 -C $(HomebrewDir)"
       IgnoreStandardErrorWarningFormat="true" />
     <!-- Stub .git/HEAD so brew.sh doesn't emit a redirection error to stderr that ends up captured in subsequent ConsoleOutput. -->
@@ -246,8 +250,5 @@
   </Target>
 
   <Target Name="Build" DependsOnTargets="BuildPythonUnix;BuildPythonWindows" />
-  <Target Name="ReallyPack" BeforeTargets="Pack">
-    <MSBuild Projects="eng/nuget/packages.builds" Targets="Build" />
-  </Target>
 </Project>
 
